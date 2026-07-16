@@ -6,7 +6,20 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_AUTOMOC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Test)
+
+add_library(gpx STATIC
+    src/gpx/GpxPoint.h
+    src/gpx/GpxParser.h
+    src/gpx/GpxParser.cpp
+    src/gpx/Geo.h
+    src/gpx/Geo.cpp
+)
+target_include_directories(gpx PUBLIC src/gpx)
+target_link_libraries(gpx PUBLIC Qt6::Core)
 
 add_executable(qt-tracker main.cpp)
 target_link_libraries(qt-tracker PRIVATE Qt6::Widgets)
+
+enable_testing()
+add_subdirectory(tests)
