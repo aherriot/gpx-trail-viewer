@@ -93,7 +93,9 @@ Qt Location's `Map`/`MapPolyline` types are QML-only, so this phase embeds a sma
 4. Wire into `MainWindow`: add the `MapView` widget in a splitter/tab alongside the existing `TrailTableModel` table, update it whenever a new file is opened.
 5. Bundle `MapView.qml` via Qt's resource system (`qt_add_qml_module` or a `.qrc`) so it ships with the binary rather than being loaded from a loose file path.
 
-**Verification:** open the sample GPX, confirm the map renders real OSM tiles, centers on the trail, and draws the polyline matching the table's coordinates. Requires network access for tiles — note this as a runtime dependency (no API key needed for the default OSM plugin).
+**Verification:** open the sample GPX, confirm the map renders real tiles, centers on the trail, and draws the polyline matching the table's coordinates. Requires network access for tiles.
+
+**Tile provider note:** Qt's OSM plugin fetches a remote provider config from `maps-redirect.qt.io` by default, and several of its map styles (including, at the time of writing, "Street Map") are backed by Thunderforest, which requires a paid API key — without one, tiles render with a repeating "API key required" watermark baked into the image. Fix: disable that remote config (`osm.mapping.providersrepository.disabled: true`) and point `osm.mapping.host` at a free, no-key tile source directly. We use CartoDB's Positron style (`https://basemaps.cartocdn.com/rastertiles/light_all/`) — deliberately minimal/light so the trail polyline stands out, versus the busier default OSM-carto look. Qt's own tile disk cache (`~/Library/Caches/QtLocation`) keys by provider id + z/x/y, not by host, so switching hosts requires clearing that cache to see the change.
 
 ## Stretch / later (not in this plan)
 

@@ -4,6 +4,7 @@
 
 class QTableView;
 class TrailTableModel;
+class MapView;
 
 class MainWindow : public QMainWindow
 {
@@ -20,4 +21,5 @@ private:
 
     TrailTableModel *m_model;
     QTableView *m_tableView;
+    MapView *m_mapView;
 };

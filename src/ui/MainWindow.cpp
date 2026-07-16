@@ -5,24 +5,36 @@
 #include <QHeaderView>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QSplitter>
 #include <QStatusBar>
 #include <QTableView>
 
 #include "Geo.h"
 #include "GpxParser.h"
+#include "MapView.h"
 #include "TrailTableModel.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , m_model(new TrailTableModel(this))
     , m_tableView(new QTableView(this))
+    , m_mapView(new MapView(this))
 {
     setWindowTitle(QStringLiteral("GPX Trail Viewer"));
-    resize(800, 500);
+    resize(1100, 600);
 
     m_tableView->setModel(m_model);
     m_tableView->horizontalHeader()->setStretchLastSection(true);
-    setCentralWidget(m_tableView);
+
+    m_mapView->setMinimumWidth(200);
+
+    auto *splitter = new QSplitter(this);
+    splitter->addWidget(m_tableView);
+    splitter->addWidget(m_mapView);
+    splitter->setStretchFactor(0, 1);
+    splitter->setStretchFactor(1, 2);
+    splitter->setSizes({400, 700});
+    setCentralWidget(splitter);
 
     QAction *openAction = menuBar()->addMenu(QStringLiteral("&File"))->addAction(QStringLiteral("&Open..."));
     openAction->setShortcut(QKeySequence::Open);
@@ -52,6 +64,7 @@ void MainWindow::loadGpxFile(const QString &filePath)
     }
 
     const double distanceMeters = Geo::totalDistanceMeters(points);
+    m_mapView->setTrail(points);
     m_model->setPoints(std::move(points));
 
     statusBar()->showMessage(QStringLiteral("%1 points, %2 km")
