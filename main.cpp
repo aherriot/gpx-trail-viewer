@@ -1,13 +1,13 @@
 #include <QApplication>
-#include <QLabel>
+
+#include "MainWindow.h"
 
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
 
-    QLabel label("Hello, world!");
-    label.resize(200, 100);
-    label.show();
+    MainWindow window;
+    window.show();
 
     return app.exec();
 }

@@ -41,7 +41,8 @@ void TstGpxParser::parse_validFile_returnsPoints()
     QCOMPARE(points[0].lon, -75.6972);
     QVERIFY(points[0].hasElevation());
     QCOMPARE(points[0].elevation, 70.0);
-    QVERIFY(!points[0].hasTimestamp());
+    QVERIFY(points[0].hasTimestamp());
+    QCOMPARE(points[0].timestamp, QDateTime::fromString("2026-06-01T08:00:00Z", Qt::ISODate));
 }
 
 void TstGpxParser::parse_missingFile_setsError()

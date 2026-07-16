@@ -18,8 +18,15 @@ add_library(gpx STATIC
 target_include_directories(gpx PUBLIC src/gpx)
 target_link_libraries(gpx PUBLIC Qt6::Core)
 
-add_executable(qt-tracker main.cpp)
-target_link_libraries(qt-tracker PRIVATE Qt6::Widgets)
+add_executable(qt-tracker
+    main.cpp
+    src/ui/MainWindow.h
+    src/ui/MainWindow.cpp
+    src/ui/TrailTableModel.h
+    src/ui/TrailTableModel.cpp
+)
+target_include_directories(qt-tracker PRIVATE src/ui)
+target_link_libraries(qt-tracker PRIVATE Qt6::Widgets gpx)
 
 enable_testing()
 add_subdirectory(tests)

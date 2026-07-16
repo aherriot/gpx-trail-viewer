@@ -41,21 +41,21 @@ Introduce `src/` once Phase 1 starts (hello-world stays flat until then).
 4. Unit tests via Qt Test (`QTest`) module, added as a second CMake target:
    - `tst_gpxparser`: valid file, missing file, malformed XML, file with no track points.
    - `tst_geo`: known-distance point pairs (e.g., verify against a known haversine result to within a meter).
-5. Sample data: user-provided 3-point sample committed as `sample_data/sample_trail.gpx`:
+5. Sample data: user-provided 3-point sample committed as `sample_data/sample_trail.gpx`, extended with `<time>` elements so the Phase 2 Time column and optional-timestamp parsing path are both exercised:
    ```xml
    <?xml version="1.0" encoding="UTF-8"?>
    <gpx version="1.1" creator="MyProject">
      <trk>
        <name>My Test Walk</name>
        <trkseg>
-         <trkpt lat="45.4215" lon="-75.6972"><ele>70</ele></trkpt>
-         <trkpt lat="45.4220" lon="-75.6980"><ele>72</ele></trkpt>
-         <trkpt lat="45.4230" lon="-75.6990"><ele>75</ele></trkpt>
+         <trkpt lat="45.4215" lon="-75.6972"><ele>70</ele><time>2026-06-01T08:00:00Z</time></trkpt>
+         <trkpt lat="45.4220" lon="-75.6980"><ele>72</ele><time>2026-06-01T08:02:00Z</time></trkpt>
+         <trkpt lat="45.4230" lon="-75.6990"><ele>75</ele><time>2026-06-01T08:05:00Z</time></trkpt>
        </trkseg>
      </trk>
    </gpx>
    ```
-   (No `<time>` elements — parser and tests must treat timestamp as optional.)
+   Parser and tests still treat timestamp (and elevation) as optional/nullable, since not all real-world GPX files include them.
 
 **CMake changes:** add `find_package(Qt6 REQUIRED COMPONENTS Core Test)`, `enable_testing()`, a `tests/` subdirectory or targets, and `add_test(...)`.
 
