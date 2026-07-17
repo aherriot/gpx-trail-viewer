@@ -9,7 +9,7 @@
 #include <QStatusBar>
 #include <QTableView>
 
-#include "ElevationChart.h"
+#include "ProfileChart.h"
 #include "Geo.h"
 #include "GpxParser.h"
 #include "MapView.h"
@@ -20,7 +20,7 @@ MainWindow::MainWindow(QWidget *parent)
     , m_model(new TrailTableModel(this))
     , m_tableView(new QTableView(this))
     , m_mapView(new MapView(this))
-    , m_elevationChart(new ElevationChart(this))
+    , m_profileChart(new ProfileChart(this))
 {
     setWindowTitle(QStringLiteral("GPX Trail Viewer"));
     resize(1100, 750);
@@ -37,14 +37,14 @@ MainWindow::MainWindow(QWidget *parent)
     topSplitter->setStretchFactor(1, 2);
     topSplitter->setSizes({400, 700});
 
-    m_elevationChart->setMinimumHeight(150);
+    m_profileChart->setMinimumHeight(220);
 
     auto *mainSplitter = new QSplitter(Qt::Vertical, this);
     mainSplitter->addWidget(topSplitter);
-    mainSplitter->addWidget(m_elevationChart);
+    mainSplitter->addWidget(m_profileChart);
     mainSplitter->setStretchFactor(0, 3);
     mainSplitter->setStretchFactor(1, 1);
-    mainSplitter->setSizes({500, 200});
+    mainSplitter->setSizes({450, 250});
     setCentralWidget(mainSplitter);
 
     QAction *openAction = menuBar()->addMenu(QStringLiteral("&File"))->addAction(QStringLiteral("&Open..."));
@@ -76,7 +76,7 @@ void MainWindow::loadGpxFile(const QString &filePath)
 
     const double distanceMeters = Geo::totalDistanceMeters(points);
     m_mapView->setTrail(points);
-    m_elevationChart->setTrail(points);
+    m_profileChart->setTrail(points);
     m_model->setPoints(std::move(points));
 
     statusBar()->showMessage(QStringLiteral("%1 points, %2 km")

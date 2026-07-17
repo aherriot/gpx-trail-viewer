@@ -28,8 +28,8 @@ add_executable(qt-tracker
     src/ui/TrailTableModel.cpp
     src/ui/MapView.h
     src/ui/MapView.cpp
-    src/ui/ElevationChart.h
-    src/ui/ElevationChart.cpp
+    src/ui/ProfileChart.h
+    src/ui/ProfileChart.cpp
     ${QT_TRACKER_QRC_SOURCES}
 )
 target_include_directories(qt-tracker PRIVATE src/ui)
