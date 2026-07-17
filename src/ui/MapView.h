@@ -14,4 +14,7 @@ public:
     explicit MapView(QWidget *parent = nullptr);
 
     void setTrail(const std::vector<GpxPoint> &points);
+
+protected:
+    bool event(QEvent *event) override;
 };
