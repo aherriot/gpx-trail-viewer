@@ -97,8 +97,24 @@ Qt Location's `Map`/`MapPolyline` types are QML-only, so this phase embeds a sma
 
 **Tile provider note:** Qt's OSM plugin fetches a remote provider config from `maps-redirect.qt.io` by default, and several of its map styles (including, at the time of writing, "Street Map") are backed by Thunderforest, which requires a paid API key — without one, tiles render with a repeating "API key required" watermark baked into the image. Fix: disable that remote config (`osm.mapping.providersrepository.disabled: true`) and point `osm.mapping.host` at a free, no-key tile source directly. We use CartoDB's Positron style (`https://basemaps.cartocdn.com/rastertiles/light_all/`) — deliberately minimal/light so the trail polyline stands out, versus the busier default OSM-carto look. Qt's own tile disk cache (`~/Library/Caches/QtLocation`) keys by provider id + z/x/y, not by host, so switching hosts requires clearing that cache to see the change.
 
+## Phase 4 — Elevation/Speed Profile Chart (Qt Charts)
+
+**Goal:** show an elevation-vs-distance line chart for the loaded trail, alongside the existing table and map.
+
+Qt Charts (`Qt6::Charts`) is a Widgets-native chart module (no QML needed, unlike Phase 3), so this is a more self-contained addition than the map was.
+
+1. Add CMake component: `find_package(Qt6 REQUIRED COMPONENTS ... Charts)`; link `Qt6::Charts`.
+2. `src/ui/ElevationChart.h/.cpp`: a `QChartView` subclass that owns a `QChart` with:
+   - A `QLineSeries` plotting elevation (m, y-axis) against cumulative distance (km, x-axis), computed by walking the points with `Geo::haversineMeters` between consecutive pairs (same running-total approach as `Geo::totalDistanceMeters`, but keeping intermediate values instead of just the final sum).
+   - `QValueAxis` for both axes, with reasonable auto-ranging (`axis->applyNiceNumbers()` or manual min/max from the data).
+   - A `setTrail(const std::vector<GpxPoint>&)` method mirroring `MapView::setTrail`, called from `MainWindow::loadGpxFile`.
+3. Points with `!hasElevation()` (NaN elevation): skip them from the series rather than plotting NaN — if a file has no elevation data at all, show an empty/placeholder chart state instead of a broken line.
+4. Wire into `MainWindow`: add the chart as a third pane (e.g., a second `QSplitter` stacked vertically below the existing table+map splitter, or a `QTabWidget` tab — a stacked splitter keeps everything visible at once and fits the "simple trail viewer" scope better than tabs).
+5. Stretch within this phase, only if elevation looks solid first: a second series (or secondary y-axis) for speed between consecutive points (`distance / (timestamp[i] - timestamp[i-1])`), skipped entirely for points/files without timestamps (e.g. the original hand-written `sample_trail.gpx` now has synthetic times, but real-world files may not).
+
+**Verification:** open `sample_data/Lunch_Ride.gpx` (real elevation data) and confirm the chart's line shape roughly matches the elevation numbers in the table. Open `sample_data/sample_trail.gpx` too (only 3 points, small elevation range) to confirm the chart doesn't break on a short trail. If time permits, test a synthetic file with no `<ele>` elements to confirm the empty-state path.
+
 ## Stretch / later (not in this plan)
 
-- Elevation/speed profile chart (Qt Charts, already bundled).
 - GEOS integration for buffering/intersection once basic viewer is solid.
 - Multi-track GPX files, waypoints (`<wpt>`), route (`<rte>`) support beyond `<trk>`.

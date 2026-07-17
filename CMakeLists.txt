@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_AUTOMOC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets Test Quick QuickWidgets Positioning Location)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Test Quick QuickWidgets Positioning Location Charts)
 
 add_library(gpx STATIC
     src/gpx/GpxPoint.h
@@ -28,6 +28,8 @@ add_executable(qt-tracker
     src/ui/TrailTableModel.cpp
     src/ui/MapView.h
     src/ui/MapView.cpp
+    src/ui/ElevationChart.h
+    src/ui/ElevationChart.cpp
     ${QT_TRACKER_QRC_SOURCES}
 )
 target_include_directories(qt-tracker PRIVATE src/ui)
@@ -37,6 +39,7 @@ target_link_libraries(qt-tracker PRIVATE
     Qt6::QuickWidgets
     Qt6::Positioning
     Qt6::Location
+    Qt6::Charts
     gpx
 )
 

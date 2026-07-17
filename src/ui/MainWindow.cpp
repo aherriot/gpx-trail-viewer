@@ -9,6 +9,7 @@
 #include <QStatusBar>
 #include <QTableView>
 
+#include "ElevationChart.h"
 #include "Geo.h"
 #include "GpxParser.h"
 #include "MapView.h"
@@ -19,22 +20,32 @@ MainWindow::MainWindow(QWidget *parent)
     , m_model(new TrailTableModel(this))
     , m_tableView(new QTableView(this))
     , m_mapView(new MapView(this))
+    , m_elevationChart(new ElevationChart(this))
 {
     setWindowTitle(QStringLiteral("GPX Trail Viewer"));
-    resize(1100, 600);
+    resize(1100, 750);
 
     m_tableView->setModel(m_model);
     m_tableView->horizontalHeader()->setStretchLastSection(true);
 
     m_mapView->setMinimumWidth(200);
 
-    auto *splitter = new QSplitter(this);
-    splitter->addWidget(m_tableView);
-    splitter->addWidget(m_mapView);
-    splitter->setStretchFactor(0, 1);
-    splitter->setStretchFactor(1, 2);
-    splitter->setSizes({400, 700});
-    setCentralWidget(splitter);
+    auto *topSplitter = new QSplitter(this);
+    topSplitter->addWidget(m_tableView);
+    topSplitter->addWidget(m_mapView);
+    topSplitter->setStretchFactor(0, 1);
+    topSplitter->setStretchFactor(1, 2);
+    topSplitter->setSizes({400, 700});
+
+    m_elevationChart->setMinimumHeight(150);
+
+    auto *mainSplitter = new QSplitter(Qt::Vertical, this);
+    mainSplitter->addWidget(topSplitter);
+    mainSplitter->addWidget(m_elevationChart);
+    mainSplitter->setStretchFactor(0, 3);
+    mainSplitter->setStretchFactor(1, 1);
+    mainSplitter->setSizes({500, 200});
+    setCentralWidget(mainSplitter);
 
     QAction *openAction = menuBar()->addMenu(QStringLiteral("&File"))->addAction(QStringLiteral("&Open..."));
     openAction->setShortcut(QKeySequence::Open);
@@ -65,6 +76,7 @@ void MainWindow::loadGpxFile(const QString &filePath)
 
     const double distanceMeters = Geo::totalDistanceMeters(points);
     m_mapView->setTrail(points);
+    m_elevationChart->setTrail(points);
     m_model->setPoints(std::move(points));
 
     statusBar()->showMessage(QStringLiteral("%1 points, %2 km")
